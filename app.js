@@ -1,6 +1,9 @@
-const imageVersion = '20261021';
-const files = ['Cover.jpg', ...Array.from({length:19},(_,i)=>`${i+1}.jpg`), 'BACK-Cover.jpg']
-  .map(src => `${src}?v=${src === '8.jpg' ? '20261023' : imageVersion}`);
+const imageVersion = '20261127';
+const files = [
+  'Cover.jpg?v=20261021',
+  ...Array.from({length:21},(_,i)=>`${i+1}.png?v=${imageVersion}`),
+  'BACK-Cover.jpg?v=20261021',
+];
 const lastPage = files.length - 1;
 const menuPageCount = files.length - 2;
 const $ = id => document.getElementById(id);
@@ -18,11 +21,14 @@ const audioReady = audioContext ? fetch('page-flip-trimmed.wav')
   .catch(()=>{}) : Promise.resolve();
 function unlockAudio() { if (audioContext?.state === 'suspended') audioContext.resume().catch(()=>{}); }
 let current = 0, busy = false, gesture = null;
-const cache = files.map(src => { const image = new Image(); image.src = src; return image; });
 const decoded = new Map();
 function ready(index) {
   if (index < 0 || index >= files.length) return Promise.resolve();
-  if (!decoded.has(index)) decoded.set(index, cache[index].decode().catch(() => { decoded.delete(index); }));
+  if (!decoded.has(index)) {
+    const image = new Image();
+    image.src = files[index];
+    decoded.set(index, image.decode().catch(() => { decoded.delete(index); }));
+  }
   return decoded.get(index);
 }
 function warmPages() {
